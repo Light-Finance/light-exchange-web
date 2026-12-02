@@ -22,7 +22,8 @@ class ToastQueue {
   push(message: string, type: string) {
     const id = this.nextId++;
     this.toasts.push({ id, message, type });
-    setTimeout(() => this.dismiss(id), DISPLAY_MS);
+    // Les longs messages restent plus longtemps : +1 s par 60 caracteres, max 12 s.
+    setTimeout(() => this.dismiss(id), Math.min(12000, DISPLAY_MS + Math.floor(message.length / 60) * 1000));
   }
 
   dismiss(id: number) {
