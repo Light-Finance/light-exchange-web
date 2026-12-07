@@ -18,7 +18,7 @@ import './p2p.css';
 
 type Side = 'buy' | 'sell';
 type OType = 'limit' | 'market';
-type Dialog = null | 'transfer' | 'deposit' | 'withdraw';
+type Dialog = null | 'transfer' | 'deposit' | 'withdraw' | 'usdt';
 
 const MARKET_POLL = 4000;
 const MINE_POLL = 10000;
@@ -210,6 +210,7 @@ export const P2P = observer(() => {
         <div className="p2p-bal__actions">
           <Button variant="secondary" onClick={() => setDialog('deposit')}>Déposer XAF</Button>
           <Button variant="ghost" onClick={() => setDialog('withdraw')}>Retirer XAF</Button>
+          <Button variant="ghost" onClick={() => setDialog('usdt')}>Retirer USDT</Button>
           <Button variant="ghost" onClick={() => setDialog('transfer')}>Transférer USDT</Button>
         </div>
       </section>
@@ -366,8 +367,10 @@ export const P2P = observer(() => {
                   <tr key={c.id}>
                     <td>{new Date(c.createdAt).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td>
                     <td>{c.kind === 'deposit' ? 'Dépôt' : 'Retrait'}</td>
-                    <td>{fmtXaf(c.amount)} XAF</td>
-                    <td>{c.paymentMethod || '—'}{c.phone ? ` · ${c.phone}` : ''}</td>
+                    <td>{c.currency === 'usdt' ? `${fmtUsdt(c.amount)} USDT` : `${fmtXaf(c.amount)} XAF`}</td>
+                    <td style={{ whiteSpace: 'normal', wordBreak: 'break-all' }}>
+                      {c.currency === 'usdt' ? `${c.network} · ${c.address}` : `${c.paymentMethod || '—'}${c.phone ? ` · ${c.phone}` : ''}`}
+                    </td>
                     <td>{STATUS_LABEL[c.status] || c.status}{c.note ? <div className="p2p-muted">{c.note}</div> : null}</td>
                   </tr>
                 ))}
@@ -378,6 +381,9 @@ export const P2P = observer(() => {
         </div>
       </section>
 
+      {dialog === 'usdt' && userId ? (
+        <UsdtWithdrawDialog userId={userId} config={config} account={account} onClose={() => setDialog(null)} onDone={loadMine} />
+      ) : null}
       {dialog === 'transfer' && userId ? (
         <TransferDialog userId={userId} account={account} onClose={() => setDialog(null)} onDone={loadMine} />
       ) : null}
@@ -445,6 +451,7 @@ const CashDialog = ({ kind, userId, config, account, methods, onClose, onDone }:
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
   const [phone, setPhone] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (!pm && methods[0]) setPm(methods[0].id); }, [methods, pm]);
   const method = methods.find(m => m.id === pm);
@@ -453,7 +460,9 @@ const CashDialog = ({ kind, userId, config, account, methods, onClose, onDone }:
     const a = Math.round(parseNum(amount));
     if (!pm) return ToastService.show('Choisissez un moyen de paiement.', ToastService.ERROR);
     if (!(a > 0)) return ToastService.show('Indiquez un montant.', ToastService.ERROR);
+    if (kind === 'withdraw' && code.trim().length < 6) return ToastService.show('Saisissez le code reçu par email.', ToastService.ERROR);
     setBusy(true);
+    if (kind === 'withdraw' && !(await p2pApi.verifyCode(userId, code.trim()))) { setBusy(false); return; }
     const r = kind === 'deposit'
       ? await p2pApi.deposit({ userId, amount: a, paymentMethodId: pm, reference: reference.trim(), phone: phone.trim() || null })
       : await p2pApi.withdraw({ userId, amount: a, paymentMethodId: pm, phone: phone.trim() });
@@ -490,9 +499,86 @@ const CashDialog = ({ kind, userId, config, account, methods, onClose, onDone }:
             <Input label="Numéro qui a envoyé (facultatif)" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} />
           </>
         ) : (
-          <Input label="Numéro Mobile Money qui recevra l'argent" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} />
+          <>
+            <Input label="Numéro Mobile Money qui recevra l'argent" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} />
+            <EmailCode userId={userId} code={code} setCode={setCode} />
+          </>
         )}
         <Button block loading={busy} onClick={go}>{kind === 'deposit' ? 'J\'ai envoyé, déclarer le dépôt' : 'Demander le retrait'}</Button>
+      </div>
+    </Modal>
+  );
+};
+
+// ── Code de confirmation envoye par email, comme pour les retraits du portefeuille ──
+const EmailCode = ({ userId, code, setCode }: { userId: string; code: string; setCode: (v: string) => void }) => {
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const send = async () => {
+    setSending(true);
+    const ok = await p2pApi.sendCode(userId);
+    setSending(false);
+    if (ok) {
+      setSent(true);
+      ToastService.show('Code envoyé par email (valable 10 minutes).', ToastService.SUCCESS);
+    }
+  };
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <Button variant="secondary" loading={sending} onClick={send}>{sent ? 'Renvoyer le code' : 'Recevoir le code par email'}</Button>
+      <Input label="Code reçu par email" inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
+    </div>
+  );
+};
+
+// ── USDT : retrait direct depuis le compte P2P vers une adresse crypto ──
+const UsdtWithdrawDialog = ({ userId, config, account, onClose, onDone }: {
+  userId: string; config: Config | null; account: Account | null; onClose: () => void; onDone: () => void;
+}) => {
+  const [network, setNetwork] = useState<'TRC20' | 'BEP20'>('TRC20');
+  const [address, setAddress] = useState('');
+  const [amount, setAmount] = useState('');
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const max = account?.usdt ?? 0;
+  const go = async () => {
+    const a = floor2(parseNum(amount));
+    if (!(a > 0)) return ToastService.show('Indiquez un montant.', ToastService.ERROR);
+    if (address.trim().length < 20) return ToastService.show('Indiquez l\'adresse de destination.', ToastService.ERROR);
+    if (code.trim().length < 6) return ToastService.show('Saisissez le code reçu par email.', ToastService.ERROR);
+    setBusy(true);
+    if (!(await p2pApi.verifyCode(userId, code.trim()))) { setBusy(false); return; }
+    const r = await p2pApi.usdtWithdraw({ userId, amount: a, network, address: address.trim() });
+    setBusy(false);
+    if (r) {
+      ToastService.show('Retrait demandé : les USDT sont réservés et vous seront envoyés après vérification.', ToastService.SUCCESS);
+      onDone();
+      onClose();
+    }
+  };
+  return (
+    <Modal onClose={onClose} label="Retirer des USDT">
+      <div className="stack">
+        <h2>Retirer des USDT</h2>
+        <p className="p2p-muted" style={{ margin: 0 }}>
+          Directement depuis votre compte P2P, sans passer par le portefeuille principal.
+        </p>
+        <div className="p2p-types">
+          {(['TRC20', 'BEP20'] as const).map(n => (
+            <button key={n} type="button" className={network === n ? 'is-active' : ''} onClick={() => setNetwork(n)}>
+              {n === 'TRC20' ? 'TRC20 (Tron)' : 'BEP20 (BNB Chain)'}
+            </button>
+          ))}
+        </div>
+        <Input label={`Adresse USDT ${network}`} value={address} onChange={e => setAddress(e.target.value)} />
+        <Input
+          label={`Montant (disponible ${fmtUsdt(max)} USDT${config?.minUsdtWithdraw ? ` · minimum ${config.minUsdtWithdraw}` : ''})`}
+          inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)}
+        />
+        <button type="button" className="p2p-link" onClick={() => setAmount(String(floor2(max)))}>Tout retirer</button>
+        <p className="p2p-note">Vérifiez l'adresse et le réseau : un envoi sur une mauvaise adresse ne peut pas être récupéré.</p>
+        <EmailCode userId={userId} code={code} setCode={setCode} />
+        <Button block loading={busy} onClick={go}>Demander le retrait</Button>
       </div>
     </Modal>
   );

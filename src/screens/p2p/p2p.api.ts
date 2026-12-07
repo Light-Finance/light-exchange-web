@@ -43,6 +43,9 @@ export interface Trade {
 export interface Cashflow {
   id: string;
   kind: 'deposit' | 'withdraw';
+  currency: 'xaf' | 'usdt';
+  network: string | null;
+  address: string | null;
   amount: number;
   paymentMethod: string | null;
   phone: string | null;
@@ -51,7 +54,7 @@ export interface Cashflow {
   note: string | null;
   createdAt: string;
 }
-export interface Config { makerFee: number; takerFee: number; minQty: number; minDeposit: number; minWithdraw: number; open: boolean }
+export interface Config { makerFee: number; takerFee: number; minQty: number; minDeposit: number; minWithdraw: number; minUsdtWithdraw: number; open: boolean }
 export interface PaymentMethod { id: string; name: string; informations: string; countryId: string | null }
 
 const ORDER_FIELDS = 'id side type price quantity xafBudget filled xafFilled avgPrice status createdAt';
@@ -61,7 +64,7 @@ const MARKET = gql`
   query p2pMarket {
     p2pBook(depth: 15) { bids { price quantity orders } asks { price quantity orders } lastPrice change24h high24h low24h volume24h volumeXaf24h trades24h }
     p2pTrades(limit: 30) { ${TRADE_FIELDS} }
-    p2pConfig { makerFee takerFee minQty minDeposit minWithdraw open }
+    p2pConfig { makerFee takerFee minQty minDeposit minWithdraw minUsdtWithdraw open }
   }
 `;
 const MINE = gql`
@@ -70,7 +73,7 @@ const MINE = gql`
     open: p2pMyOrders(userId: $userId, open: true) { ${ORDER_FIELDS} }
     done: p2pMyOrders(userId: $userId, open: false) { ${ORDER_FIELDS} }
     p2pMyTrades(userId: $userId) { ${TRADE_FIELDS} }
-    p2pMyCashflows(userId: $userId) { id kind amount paymentMethod phone reference status note createdAt }
+    p2pMyCashflows(userId: $userId) { id kind currency network address amount paymentMethod phone reference status note createdAt }
   }
 `;
 const PAYMENT_METHODS = gql`
@@ -107,7 +110,23 @@ const WITHDRAW = gql`
   }
 `;
 
+const USDT_WITHDRAW = gql`
+  mutation p2pUsdtWithdraw($userId: ID!, $amount: Float!, $network: String!, $address: String!) {
+    p2pUsdtWithdraw(userId: $userId, amount: $amount, network: $network, address: $address) { id status }
+  }
+`;
+const CODE_SEND = gql`
+  mutation withdrawalCodeSend($userId: ID!) { withdrawalCodeSend(userId: $userId) }
+`;
+const CODE_VERIFY = gql`
+  mutation withdrawalCodeVerify($userId: ID!, $code: String!) { withdrawalCodeVerify(userId: $userId, code: $code) }
+`;
+
 export const p2pApi = {
+  usdtWithdraw: async (v: any) => (await Service.mutation(v, USDT_WITHDRAW) as any)?.data?.p2pUsdtWithdraw,
+  sendCode: async (userId: string) => !!(await Service.mutation({ userId }, CODE_SEND) as any)?.data?.withdrawalCodeSend,
+  verifyCode: async (userId: string, code: string) =>
+    !!(await Service.mutation({ userId, code }, CODE_VERIFY) as any)?.data?.withdrawalCodeVerify,
   market: async () => (await Service.query({}, MARKET, false) as any)?.data,
   mine: async (userId: string) => (await Service.query({ userId }, MINE, false) as any)?.data,
   paymentMethods: async (): Promise<PaymentMethod[]> =>
