@@ -10,6 +10,7 @@ import {
   faWallet,
   faBell,
   faUser,
+  faRightLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import lightexchange from 'light-exchange';
 import { APP } from '../consts/app';
@@ -29,6 +30,8 @@ const TAB = ROUTES.mainNavigation.tabNavigation;
 const TABS = [
   // Le marche d'abord : c'est la que l'utilisateur agit, le robot vient apres.
   { path: ROUTE_PATHS[TAB.marketNavigation.navigator], icon: faChartLine, key: 'market' },
+  // P2P USDT / XAF (7/12/2026).
+  { path: '/p2p', icon: faRightLeft, key: 'p2p' },
   { path: ROUTE_PATHS[TAB.aiTradingNavigation.navigator], icon: faRobot, key: 'aiTrading' },
   { path: ROUTE_PATHS[TAB.learnNavigation.navigator], icon: faGraduationCap, key: 'learn' },
   { path: ROUTE_PATHS[TAB.walletNavigation.navigator], icon: faWallet, key: 'wallet' },
@@ -43,6 +46,7 @@ const tabLabel = (key: string) => {
     const fallbacks: Record<string, string> = {
       aiTrading: TAB.aiTradingNavigation.navigator,
       market: TAB.marketNavigation.navigator,
+      p2p: 'P2P',
       learn: TAB.learnNavigation.navigator,
       wallet: TAB.walletNavigation.navigator,
       profile: ROUTES.mainNavigation.profilNavigation.profil,

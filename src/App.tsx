@@ -40,6 +40,7 @@ import { AffiliateProgram } from './screens/profil/AffiliateProgram.screen';
 import { TutorialList } from './screens/tutorials/TutorialList.screen';
 import { TutorialDetail } from './screens/tutorials/TutorialDetail.screen';
 import { ComingSoon } from './screens/ComingSoon.screen';
+import { P2P } from './screens/p2p/P2P.screen';
 
 /** Routes that require a signed-in user; everything else bounces to /welcome. */
 const Protected = observer(() => {
@@ -104,6 +105,7 @@ export const App = observer(() => {
 
           <Route path="/ai-trading" element={<ManagedBot />} />
           <Route path="/market" element={<Market />} />
+          <Route path="/p2p" element={<P2P />} />
           <Route path="/market/history" element={<MarketHistory />} />
           <Route path="/market/prop" element={<PropHome />} />
           <Route path="/market/prop/:id" element={<PropChallenge />} />
