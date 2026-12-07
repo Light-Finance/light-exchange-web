@@ -1,0 +1,24 @@
+# lightexchange.io : seules les pages publiques sont indexees. L'application
+# connectee (portefeuille, marche, P2P, robot...) n'a rien a montrer a Google.
+User-agent: *
+Allow: /$
+Allow: /welcome
+Allow: /signup
+Allow: /signin
+Disallow: /wallet
+Disallow: /market
+Disallow: /p2p
+Disallow: /ai-trading
+Disallow: /academy
+Disallow: /tutorials
+Disallow: /notifications
+Disallow: /profile
+Disallow: /affiliate
+Disallow: /support
+Disallow: /trade
+Disallow: /user-numbers
+Disallow: /email-confirmation
+Disallow: /forgot-password
+Disallow: /blocked-support
+
+Sitemap: https://lightexchange.io/sitemap.xml

@@ -8,7 +8,16 @@
     <link rel="icon" type="image/png" href="%BASE_URL%favicon.png" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <meta name="theme-color" content="#8039dd" />
-    <title>Light Exchange</title>
+    <title>Light Exchange : USDT en francs CFA, P2P, marché crypto et robot de trading</title>
+    <meta name="description" content="Achetez et vendez des USDT en francs CFA (Orange Money, MTN MoMo), échangez en P2P avec carnet d'ordres, investissez en crypto et actions, et laissez travailler le robot de trading IA. Light Exchange, la plateforme crypto pensée pour l'Afrique." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Light Exchange" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content="Light Exchange : USDT en francs CFA, P2P et robot de trading" />
+    <meta property="og:description" content="Achetez et vendez des USDT en francs CFA, échangez en P2P, investissez en crypto et laissez travailler le robot de trading IA." />
+    <meta property="og:image" content="https://lightfinance.io/logo512.png" />
+    <meta name="twitter:card" content="summary" />
     <script>
       // Android : on propose l'application (Play Store) ou la version web.
       // « Rester sur le web » est retenu 7 jours sur cet appareil.
@@ -17,6 +26,7 @@
         var PLAY = 'https://play.google.com/store/apps/details?id=com.lightexchangemobile';
         try {
           if (!/android/i.test(navigator.userAgent)) return;
+          if (/bot|crawler|spider|google|lighthouse/i.test(navigator.userAgent)) return;
           if (Number(localStorage.getItem(KEY) || 0) > Date.now()) return;
         } catch (e) {}
         function show() {
@@ -45,6 +55,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Light Exchange</h1>
+      <p>Achetez et vendez des USDT en francs CFA, échangez en P2P, investissez en crypto et actions, robot de trading IA.
+      Activez JavaScript pour utiliser l'application, ou découvrez <a href="https://lightfinance.io/">Light Finance</a>.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
