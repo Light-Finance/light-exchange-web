@@ -76,13 +76,23 @@ export const CryptoDepositPanel = observer(() => {
   return (
     <>
       <h2 className="mk-heading">Déposer une crypto</h2>
-      <div className="mk-kinds" style={{ flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+      {/* Liste deroulante : la rangee de boutons ne tiendrait plus avec beaucoup de cryptos. */}
+      <select
+        className="mk-input"
+        value=""
+        onChange={e => {
+          const a = assets.find((x: any) => String(x.id) === e.target.value);
+          if (a) setOpen(a);
+        }}
+        style={{ width: '100%', padding: '10px 12px', borderRadius: 10, marginBottom: 12, fontSize: 15 }}
+      >
+        <option value="">Choisir la crypto à déposer…</option>
         {assets.map((a: any) => (
-          <button key={a.id} type="button" className="mk-kind" onClick={() => setOpen(a)}>
+          <option key={a.id} value={String(a.id)}>
             {a.shortName} · {a.depositNetwork || 'réseau natif'}
-          </button>
+          </option>
         ))}
-      </div>
+      </select>
       {mine.length ? (
         <div style={{ fontSize: 13, opacity: 0.85, marginBottom: 16 }}>
           {mine.slice(0, 5).map(d => (
