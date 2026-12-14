@@ -23,6 +23,7 @@ import { PropHome } from './screens/market/PropHome.screen';
 import { PropChallenge } from './screens/market/PropChallenge.screen';
 import { LearnList } from './screens/tutorials/LearnList.screen';
 import { ShareEarn } from './screens/tutorials/ShareEarn.screen';
+import { Vault } from './screens/wallet/Vault.screen';
 import { Lesson } from './screens/tutorials/Lesson.screen';
 import { WalletDeposit } from './screens/wallet/WalletDeposit.screen';
 import { WalletWithdraw } from './screens/wallet/WalletWithdraw.screen';
@@ -102,6 +103,7 @@ export const App = observer(() => {
           <Route path="/wallet/withdraw" element={<WalletWithdraw />} />
           <Route path="/wallet/transfer" element={<WalletTransfer />} />
           <Route path="/wallet/payment-method" element={<PaymentMethod />} />
+          <Route path="/wallet/vault" element={<Vault />} />
 
           <Route path="/ai-trading" element={<ManagedBot />} />
           <Route path="/market" element={<Market />} />

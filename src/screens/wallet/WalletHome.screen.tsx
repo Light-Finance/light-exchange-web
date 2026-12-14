@@ -72,6 +72,15 @@ export const WalletHome = observer(() => {
             <button
               type="button"
               className="wallet-card__iconbtn"
+              onClick={() => navigate('/wallet/vault')}
+              aria-label="Coffre anti-quantique"
+              title="Coffre anti-quantique"
+            >
+              🛡️
+            </button>
+            <button
+              type="button"
+              className="wallet-card__iconbtn"
               onClick={() => navigate('/wallet/history')}
               aria-label={translate('transactionHistoryC.history')}
             >
