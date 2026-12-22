@@ -56,9 +56,9 @@ const NETWORKS: [string, string][] = [
 const VIDEO_IDEAS = [
   'Tutoriel : comment déposer avec Mobile Money',
   'Mon premier retrait, de la demande à la réception',
-  'Je teste le robot de trading IA pendant une semaine',
+  'Je teste God Bot pendant une semaine',
   "Acheter des actions américaines depuis l'Afrique",
-  "Les formations rémunérées : j'apprends et je gagne des crédits",
+  "Partager Light Exchange : je gagne des USDT",
 ];
 const VIDEO_NETWORKS = ['tiktok', 'youtube', 'facebook', 'instagram', 'autre'];
 
@@ -163,11 +163,11 @@ export const ShareEarn = observer(() => {
         <strong>📣 Parlez de Light Exchange</strong>
         <p>
           Publiez l'app sur vos réseaux (statut WhatsApp, Facebook, TikTok…) avec votre code de parrainage.
-          Chaque partage validé = +{s?.reward ?? 1} crédit robot (1 $ sur l'abonnement). Un partage par jour,{' '}
+          Chaque partage validé = +{s?.reward ?? 1} USDT versé directement sur votre portefeuille. Un partage par jour,{' '}
           {s?.perMonth ?? 10} par mois.
         </p>
         <p>
-          🎬 Vous faites des vidéos ? Une vidéo YouTube ou TikTok sur l'app rapporte +{s?.videoReward ?? 5} crédits
+          🎬 Vous faites des vidéos ? Une vidéo YouTube ou TikTok sur l'app rapporte +{s?.videoReward ?? 5} USDT
           ({s?.videoPerMonth ?? 4} par mois).
         </p>
         <b>Ce mois-ci : {s?.approvedThisMonth ?? 0} / {s?.perMonth ?? 10} validés</b>
