@@ -412,7 +412,7 @@ export class AuthStore {
     if (response.data && response.data.userUpdateCountry != null) {
       const count = response.data.userUpdateCountry;
       this.setUserData(count, 'countryUpdateCount');
-      const selected = this.countries?.find(c => c.id === countryId);
+      const selected = this.countries?.find(c => String(c.id) === String(countryId));
       if (selected) this.setUserData(selected, 'country');
       if (count == APP.AUTH_STORE.MAX_USER_PROFILE_UPDATE - 1) {
         ToastService.show(translate('successMessages.countryUpdate'), ToastService.SUCCESS);

@@ -220,6 +220,7 @@ const CountrySelect = observer(() => {
         if (id && String(id) !== String(user?.country?.id)) authStore.userUpdateCountry(id);
       }}
     >
+      {!user?.country?.id && <option value="">—</option>}
       {countries.map(c => (
         <option key={String(c.id)} value={c.id}>
           {c.name} ({c.phoneCode})
