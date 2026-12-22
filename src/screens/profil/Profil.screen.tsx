@@ -90,6 +90,8 @@ export const Profil = observer(() => {
         </div>
       </div>
 
+      <SocialLinks />
+
       {/* Account details */}
       <div className="profil-section">{translate('profil.sectionAccount')}</div>
       <div className="card profil-card">
@@ -125,8 +127,6 @@ export const Profil = observer(() => {
         <FontAwesomeIcon icon={faPowerOff} />
         {translate('profil.signOutBtn')}
       </button>
-
-      <SocialLinks />
 
       <div className="profil-version">
         {lightexchange.app.INFO.COPYRIGHT} <AppVersion />
