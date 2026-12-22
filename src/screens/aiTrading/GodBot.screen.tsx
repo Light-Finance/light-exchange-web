@@ -26,21 +26,6 @@ export const GodBot = () => {
         </p>
       </div>
 
-      <div className="card" style={{ padding: 'var(--space-medium)', borderLeft: '4px solid #25D366' }}>
-        <b>Vous utilisiez AI Trading ?</b>
-        <p style={{ margin: '6px 0 12px', lineHeight: 1.5 }}>
-          Écrivez-nous sur WhatsApp : votre solde vous sera remboursé sur votre compte Bybit pour utiliser God Bot.
-        </p>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <a className="btn btn--primary" style={{ background: '#25D366' }} href={`https://wa.me/${WA1}?text=${WA_TEXT}`} target="_blank" rel="noopener noreferrer">
-            WhatsApp +237 672 16 19 69
-          </a>
-          <a className="btn btn--primary" style={{ background: '#25D366' }} href={`https://wa.me/${WA2}?text=${WA_TEXT}`} target="_blank" rel="noopener noreferrer">
-            WhatsApp +237 694 48 17 23
-          </a>
-        </div>
-      </div>
-
       <div className="card" style={{ padding: 'var(--space-medium)' }}>
         {POINTS.map(([icon, title, txt]) => (
           <div key={title} style={{ display: 'flex', gap: 12, padding: '10px 0' }}>
@@ -59,6 +44,21 @@ export const GodBot = () => {
       <button type="button" className="btn btn--ghost" onClick={() => navigate('/ai-trading/mining')}>
         ⛏️ Minage
       </button>
+
+      <div className="card" style={{ padding: 'var(--space-medium)', borderLeft: '4px solid #25D366' }}>
+        <b>Vous utilisiez AI Trading ?</b>
+        <p style={{ margin: '6px 0 12px', lineHeight: 1.5 }}>
+          Écrivez-nous sur WhatsApp : votre solde vous sera remboursé sur votre compte Bybit pour utiliser God Bot.
+        </p>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a className="btn btn--primary" style={{ background: '#25D366' }} href={`https://wa.me/${WA1}?text=${WA_TEXT}`} target="_blank" rel="noopener noreferrer">
+            WhatsApp +237 672 16 19 69
+          </a>
+          <a className="btn btn--primary" style={{ background: '#25D366' }} href={`https://wa.me/${WA2}?text=${WA_TEXT}`} target="_blank" rel="noopener noreferrer">
+            WhatsApp +237 694 48 17 23
+          </a>
+        </div>
+      </div>
     </div>
   );
 };
