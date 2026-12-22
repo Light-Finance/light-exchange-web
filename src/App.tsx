@@ -117,7 +117,8 @@ export const App = observer(() => {
               redirect land somewhere real instead of 404-ing. */}
           <Route path="/trade" element={<ComingSoon titleKey="tradingTradeCrypto.titleTxt" />} />
           <Route path="/tutorials" element={<TutorialList />} />
-          <Route path="/academy" element={<LearnList />} />
+          <Route path="/academy" element={<ShareEarn />} />
+          <Route path="/academy/list" element={<LearnList />} />
           <Route path="/academy/lesson" element={<Lesson />} />
           <Route path="/academy/share" element={<ShareEarn />} />
           <Route path="/tutorials/detail" element={<TutorialDetail />} />

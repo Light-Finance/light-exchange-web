@@ -5,7 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRobot,
-  faGraduationCap,
+  faGraduationCap, faShareNodes,
   faChartLine,
   faWallet,
   faBell,
@@ -33,7 +33,7 @@ const TABS = [
   // P2P USDT / XAF (7/12/2026).
   { path: '/p2p', icon: faRightLeft, key: 'p2p' },
   { path: ROUTE_PATHS[TAB.aiTradingNavigation.navigator], icon: faRobot, key: 'aiTrading' },
-  { path: ROUTE_PATHS[TAB.learnNavigation.navigator], icon: faGraduationCap, key: 'learn' },
+  { path: ROUTE_PATHS[TAB.learnNavigation.navigator], icon: faShareNodes, key: 'learn' },
   { path: ROUTE_PATHS[TAB.walletNavigation.navigator], icon: faWallet, key: 'wallet' },
   { path: ROUTE_PATHS[ROUTES.mainNavigation.profilNavigation.profil], icon: faUser, key: 'profile' },
 ];
