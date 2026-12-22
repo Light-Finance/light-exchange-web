@@ -7,7 +7,7 @@ const WA2 = '237694481723';
 const WA_TEXT = encodeURIComponent("Bonjour, je veux utiliser God Bot (j'étais sur AI Trading / je suis nouveau).");
 
 const POINTS = [
-  ['🤖', 'Trading automatique d’options BTC', 'God Bot place chaque jour des spreads sur Bybit, avec protection et garde de prêt.'],
+  ['🤖', 'Trading automatique du BTC', 'God Bot trade chaque jour sur Bybit, avec des protections automatiques.'],
   ['🔒', 'Votre argent reste chez vous', 'Le capital reste sur VOTRE compte Bybit. God Bot ne peut pas retirer vos fonds.'],
   ['📈', '~2,4 USDT par jour gagnant / 100 USDT', 'Environ 20 jours gagnants sur 30 (modèle). Résultats passés ≠ garantie.'],
   ['🤝', 'Partage 65 / 35', 'Vous gardez 65 % des gains. Perte du jour remboursée. +1 % par filleul (max 15).'],
