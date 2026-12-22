@@ -29,12 +29,8 @@ import { WalletDeposit } from './screens/wallet/WalletDeposit.screen';
 import { WalletWithdraw } from './screens/wallet/WalletWithdraw.screen';
 import { WalletTransfer } from './screens/wallet/WalletTransfer.screen';
 import { PaymentMethod } from './screens/wallet/PaymentMethod.screen';
-import { ManagedBot } from './screens/aiTrading/ManagedBot.screen';
+import { GodBot } from './screens/aiTrading/GodBot.screen';
 import { Market } from './screens/market/Market.screen';
-import { RunningBots } from './screens/aiTrading/RunningBots.screen';
-import { Orders } from './screens/aiTrading/Orders.screen';
-import { Analysis } from './screens/aiTrading/Analysis.screen';
-import { ManagedHistory } from './screens/aiTrading/ManagedHistory.screen';
 import { NotificationList } from './screens/notification/NotificationList.screen';
 import { Profil } from './screens/profil/Profil.screen';
 import { AffiliateProgram } from './screens/profil/AffiliateProgram.screen';
@@ -105,16 +101,16 @@ export const App = observer(() => {
           <Route path="/wallet/payment-method" element={<PaymentMethod />} />
           <Route path="/wallet/vault" element={<Vault />} />
 
-          <Route path="/ai-trading" element={<ManagedBot />} />
+          <Route path="/ai-trading" element={<GodBot />} />
           <Route path="/market" element={<Market />} />
           <Route path="/p2p" element={<P2P />} />
           <Route path="/market/history" element={<MarketHistory />} />
           <Route path="/market/prop" element={<PropHome />} />
           <Route path="/market/prop/:id" element={<PropChallenge />} />
-          <Route path="/ai-trading/running-bots" element={<RunningBots />} />
-          <Route path="/ai-trading/orders" element={<Orders />} />
-          <Route path="/ai-trading/analysis" element={<Analysis />} />
-          <Route path="/ai-trading/history" element={<ManagedHistory />} />
+          <Route path="/ai-trading/running-bots" element={<GodBot />} />
+          <Route path="/ai-trading/orders" element={<GodBot />} />
+          <Route path="/ai-trading/analysis" element={<GodBot />} />
+          <Route path="/ai-trading/history" element={<GodBot />} />
           <Route path="/ai-trading/mining" element={<Mining />} />
 
           {/* Ported in a later pass; routed now so the tabs and any store
