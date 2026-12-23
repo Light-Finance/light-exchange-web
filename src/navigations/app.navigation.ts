@@ -61,7 +61,7 @@ export const ROUTE_PATHS: Record<string, string> = {
   // formations
   [TAB.learnNavigation.navigator]: '/academy',
   [TAB.learnNavigation.learnList]: '/academy',
-  [TAB.learnNavigation.lesson]: '/academy/lesson',
+  [TAB.learnNavigation.lesson]: '/academy',
 
   // profile
   [PROFIL.navigator]: '/profile',

@@ -124,11 +124,10 @@ export const Market = observer(() => {
         ) : null}
       </div>
 
-      {/* Trader sans capital : sa propre ligne, sous le solde. A cote du
-          solde, le libelle long se melangeait au montant. */}
-      <button type="button" className="mk-propbanner" onClick={() => navigate('/market/prop')}>
-        <strong>🏆 Trader sans capital</strong>
-        <span>Tradez notre capital, gardez 70 % des profits</span>
+      {/* 23/12/2026 : « Trader sans capital » retire, la banniere mene a God Bot. */}
+      <button type="button" className="mk-propbanner" onClick={() => navigate('/ai-trading')}>
+        <strong>⚡ God Bot</strong>
+        <span>Le robot trade le BTC pour vous, votre argent reste chez vous</span>
         <b>›</b>
       </button>
 

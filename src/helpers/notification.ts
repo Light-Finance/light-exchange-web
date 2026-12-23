@@ -39,6 +39,4 @@ export const handleNotification = async (remoteMessage: { data: INotification })
 
 /* ---- scheduling: not available in the browser ---- */
 
-export async function scheduleBotPositionNotifications(): Promise<void> {}
-export async function cancelBotPositionNotifications(): Promise<void> {}
 export async function scheduleDailyNotification(): Promise<void> {}

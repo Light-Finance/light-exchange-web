@@ -143,3 +143,8 @@
 .sh-ideas { padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--color-secondary) 8%, transparent); font-size: 13px; }
 .sh-ideas ul { margin: 6px 0; padding-left: 18px; line-height: 1.6; }
 .sh-ideas small { color: var(--color-text-muted); }
+.sh-camp { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; }
+.sh-camp.is-on { border-color: var(--color-primary, #2563eb); }
+.sh-camp p { margin: 0; font-size: 13.5px; }
+.sh-camp small { color: var(--color-text-muted); }
+textarea.sh-input { resize: vertical; font-family: inherit; }
