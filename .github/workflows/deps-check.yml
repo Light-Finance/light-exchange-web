@@ -41,12 +41,9 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_PKG_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           echo "token length: ${#NPM_TOKEN}"
-          {
-            echo "//npm.pkg.github.com/:_authToken=${NPM_TOKEN}"
-            echo "@light-finance:registry=https://npm.pkg.github.com"
-          } > .npmrc
           mkdir -p /tmp/pkg
           cd /tmp/pkg
+          printf '//npm.pkg.github.com/:_authToken=%s\n@light-finance:registry=https://npm.pkg.github.com\nalways-auth=true\n' "$NPM_TOKEN" > .npmrc
           set +e
           npm pack @light-finance/light-exchange-npm@1.0.517 --loglevel=info > npm-pack.log 2>&1
           rc=$?
@@ -57,7 +54,7 @@ jobs:
       - name: Extract SDK from npm cache
         run: |
           python3 - <<'PY'
-          import os, json, base64, hashlib, tarfile, io, glob, subprocess, shutil
+          import os, json, base64, tarfile, glob, shutil
           cache = os.path.expanduser('~/.npm/_cacache')
           out = '/tmp/pkg'
           os.makedirs(out, exist_ok=True)
@@ -74,19 +71,15 @@ jobs:
                               j = json.loads(line.split('\t', 1)[1])
                           except Exception:
                               continue
-                          key = j.get('key', '')
-                          integ = j.get('integrity', '')
-                          hits.append((key, integ, j.get('size')))
-                  except Exception as e:
+                          hits.append((j.get('key', ''), j.get('integrity', ''), j.get('size')))
+                  except Exception:
                       pass
           print('cache index hits:', len(hits))
           for k, i, s in hits[:20]:
               print('HIT', s, k[:200], i[:40])
           seen = set()
           for k, integ, s in hits:
-              if not integ.startswith('sha512-'):
-                  continue
-              if integ in seen:
+              if not integ.startswith('sha512-') or integ in seen:
                   continue
               seen.add(integ)
               h = base64.b64decode(integ.split('-', 1)[1]).hex()
@@ -105,10 +98,9 @@ jobs:
                   tf = tarfile.open(t, 'r:gz')
                   names = tf.getnames()
                   print('TAR', os.path.basename(t), 'entries', len(names))
-                  print('\n'.join(names[:100]))
+                  print('\n'.join(names[:120]))
               except Exception as e:
                   print('tar err', e)
-          # print package.json of each tgz
           for t in tgzs:
               try:
                   tf = tarfile.open(t, 'r:gz')
@@ -116,21 +108,20 @@ jobs:
                       if m.name.endswith('package/package.json') and m.isfile():
                           print('=== package.json in', os.path.basename(t))
                           print(tf.extractfile(m).read().decode('utf-8', 'replace')[:3000])
-              except Exception as e:
+              except Exception:
                   pass
-          # search text files for dashboard references
           for t in tgzs:
               try:
                   tf = tarfile.open(t, 'r:gz')
                   for m in tf.getmembers():
-                      if not m.isfile() or m.size > 800000:
+                      if not m.isfile() or m.size > 2000000:
                           continue
                       if not any(m.name.endswith(x) for x in ('.js', '.mjs', '.cjs', '.ts', '.json', '.d.ts', '.map', '.md')):
                           continue
                       data = tf.extractfile(m).read()
                       if b'dashboard' in data.lower() or b'Operation reserved' in data:
                           print('MATCH', m.name, m.size)
-              except Exception as e:
+              except Exception:
                   pass
           PY
 
@@ -140,7 +131,6 @@ jobs:
           ls -la
           for f in *.tgz; do
             [ -f "$f" ] || continue
-            gzip -c "$f" > /dev/null 2>&1 || true
             sha256sum "$f"
           done
           tar czf /tmp/pkg-artifacts.tgz -C /tmp/pkg . 2>/dev/null || true
