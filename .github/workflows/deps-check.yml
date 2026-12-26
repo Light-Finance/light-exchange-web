@@ -25,7 +25,7 @@ jobs:
       - name: Restore npm cache
         uses: actions/cache/restore@v4
         with:
-          path: ~/.npm
+          path: /home/runner/.npm
           key: node-cache-Linux-x64-npm-306f0337bd0d78b808f9d092939c1c7f6f530edbbe0771aa064db23bad80b717
           restore-keys: |
             node-cache-Linux-x64-npm-
