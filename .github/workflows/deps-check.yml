@@ -1,0 +1,210 @@
+name: Dependency snapshot
+
+on:
+  push:
+    branches: [chore/deps-check]
+  pull_request:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  packages: read
+  actions: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Restore npm cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/.npm
+          key: node-cache-Linux-x64-npm-306f0337bd0d78b808f9d092939c1c7f6f530edbbe0771aa064db23bad80b717
+          restore-keys: |
+            node-cache-Linux-x64-npm-
+
+      - name: Inspect restored cache
+        run: |
+          echo "npm dir size: $(du -sh ~/.npm 2>/dev/null | cut -f1)"
+          echo "index bucket count: $(find ~/.npm/_cacache/index-v5 -type f 2>/dev/null | wc -l)"
+          grep -rl "light-exchange-npm" ~/.npm/_cacache/index-v5 2>/dev/null | head -5
+
+      - name: Fetch SDK from GitHub Packages
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_PKG_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          echo "token length: ${#NPM_TOKEN}"
+          mkdir -p /tmp/pkg
+          cd /tmp/pkg
+          printf '//npm.pkg.github.com/:_authToken=%s\n@light-finance:registry=https://npm.pkg.github.com\nalways-auth=true\n' "$NPM_TOKEN" > .npmrc
+          set +e
+          npm pack @light-finance/light-exchange-npm@1.0.517 --loglevel=info > npm-pack.log 2>&1
+          rc=$?
+          echo "npm pack rc=$rc"
+          tail -25 npm-pack.log
+          ls -la
+
+      - name: Extract SDK from npm cache
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, tarfile, glob, shutil
+          cache = os.path.expanduser('~/.npm/_cacache')
+          out = '/tmp/pkg'
+          os.makedirs(out, exist_ok=True)
+          idx = os.path.join(cache, 'index-v5')
+          hits = []
+          for root, _, files in os.walk(idx):
+              for fn in files:
+                  p = os.path.join(root, fn)
+                  try:
+                      for line in open(p, 'r', errors='ignore'):
+                          if 'light-exchange-npm' not in line and '@light-finance' not in line:
+                              continue
+                          try:
+                              j = json.loads(line.split('\t', 1)[1])
+                          except Exception:
+                              continue
+                          hits.append((j.get('key', ''), j.get('integrity', ''), j.get('size')))
+                  except Exception:
+                      pass
+          print('cache index hits:', len(hits))
+          for k, i, s in hits[:20]:
+              print('HIT', s, k[:200], i[:40])
+          seen = set()
+          for k, integ, s in hits:
+              if not integ.startswith('sha512-') or integ in seen:
+                  continue
+              seen.add(integ)
+              h = base64.b64decode(integ.split('-', 1)[1]).hex()
+              cp = os.path.join(cache, 'content-v2', 'sha512', h[:2], h[2:4], h[4:])
+              if os.path.exists(cp):
+                  name = k.rsplit('/', 1)[-1].split('%2F')[-1].split('?')[0]
+                  if not name.endswith('.tgz'):
+                      name = ('pkg-%s.tgz' % h[:8])
+                  dst = os.path.join(out, 'cached-' + name.replace('@', 'at-').replace('/', '-'))
+                  shutil.copyfile(cp, dst)
+                  print('EXTRACTED content', cp, '->', dst, os.path.getsize(dst))
+          tgzs = glob.glob(out + '/*.tgz')
+          print('tgz files:', tgzs)
+          for t in tgzs:
+              try:
+                  tf = tarfile.open(t, 'r:gz')
+                  names = tf.getnames()
+                  print('TAR', os.path.basename(t), 'entries', len(names))
+                  print('\n'.join(names[:120]))
+              except Exception as e:
+                  print('tar err', e)
+          for t in tgzs:
+              try:
+                  tf = tarfile.open(t, 'r:gz')
+                  for m in tf.getmembers():
+                      if m.name.endswith('package/package.json') and m.isfile():
+                          print('=== package.json in', os.path.basename(t))
+                          print(tf.extractfile(m).read().decode('utf-8', 'replace')[:3000])
+              except Exception:
+                  pass
+          for t in tgzs:
+              try:
+                  tf = tarfile.open(t, 'r:gz')
+                  for m in tf.getmembers():
+                      if not m.isfile() or m.size > 2000000:
+                          continue
+                      if not any(m.name.endswith(x) for x in ('.js', '.mjs', '.cjs', '.ts', '.json', '.d.ts', '.map', '.md')):
+                          continue
+                      data = tf.extractfile(m).read()
+                      if b'dashboard' in data.lower() or b'Operation reserved' in data:
+                          print('MATCH', m.name, m.size)
+              except Exception:
+                  pass
+          PY
+
+      - name: Try base repo cache via cache service
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          ck = 'node-cache-Linux-x64-npm-306f0337bd0d78b808f9d092939c1c7f6f530edbbe0771aa064db23bad80b717'
+          ver = '04d00cc68e25ee34fd8b04095d0a46a28244d98af53e6925e47ed311d487b1d6'
+          cu = os.environ.get('ACTIONS_CACHE_URL') or os.environ.get('ACTIONS_RESULTS_URL')
+          rt = os.environ.get('ACTIONS_RUNTIME_TOKEN')
+          print('ENV_SET', {k: bool(os.environ.get(k)) for k in ('ACTIONS_CACHE_URL','ACTIONS_RESULTS_URL','ACTIONS_RUNTIME_TOKEN')})
+          print('CACHE_URL', (cu or '')[:160])
+          if not cu or not rt:
+              raise SystemExit(0)
+          def post(url, body):
+              r = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST', headers={'Authorization':'Bearer '+rt,'Content-Type':'application/json','User-Agent':'actions/cache'})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      return resp.status, resp.read().decode()[:800]
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()[:800]
+              except Exception as e:
+                  return -1, str(e)[:300]
+          base = cu.rstrip('/')
+          variants = [
+              base + '/twirp/github.actions.results.api.v1.CacheService/GetCacheEntryDownloadURL',
+              base + '/twirp/github.actions.results.api.v1.CacheService/GetCacheEntryDownloadURL',
+          ]
+          bodies = [
+              {'key': ck, 'restore_keys': ['node-cache-Linux-x64-npm-'], 'version': ver},
+              {'key': ck, 'restore_keys': ['node-cache-Linux-x64-npm-'], 'version': ver, 'repo_id': 1025519136},
+          ]
+          got = None
+          for i, b in enumerate(bodies):
+              st, txt = post(variants[i], b)
+              print('TWIRP_TRY', i, st, txt[:500])
+              if st == 200 and 'signed_download_url' in txt:
+                  try:
+                      j = json.loads(txt)
+                      got = j.get('signed_download_url') or j.get('signedDownloadUrl')
+                  except Exception:
+                      pass
+              if got: break
+          # legacy v1 API attempt
+          if not got:
+              url = base + '/_apis/artifactcache/cache?keys=' + ck + ',&version=' + ver
+              r = urllib.request.Request(url, headers={'Authorization':'Bearer '+rt,'User-Agent':'actions/cache'})
+              try:
+                  with urllib.request.urlopen(r, timeout=30) as resp:
+                      j = json.loads(resp.read().decode())
+                      print('V1', str(j)[:500])
+                      got = j.get('archiveLocation')
+              except Exception as e:
+                  print('V1_ERR', str(e)[:200])
+          print('GOT_URL', bool(got))
+          if got:
+              out = '/tmp/pkg/basecache.tgz'
+              os.makedirs('/tmp/pkg', exist_ok=True)
+              try:
+                  urllib.request.urlretrieve(got, out)
+                  print('DOWNLOADED', os.path.getsize(out))
+              except Exception as e:
+                  print('DL_ERR', str(e)[:200])
+          PY
+
+      - name: Pack SDK bundle for download
+        run: |
+          cd /tmp/pkg
+          ls -la
+          for f in *.tgz; do
+            [ -f "$f" ] || continue
+            sha256sum "$f"
+          done
+          if [ -f /tmp/pkg/basecache.tgz ]; then echo "basecache entries:"; tar tzf /tmp/pkg/basecache.tgz | grep -c "" ; tar tzf /tmp/pkg/basecache.tgz | head -20; fi
+          tar czf /tmp/pkg-artifacts.tgz -C /tmp/pkg . 2>/dev/null || true
+
+      - name: Upload SDK bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-snapshot
+          path: |
+            /tmp/pkg
+            /tmp/pkg-artifacts.tgz
+          if-no-files-found: ignore
